@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>College Election Voting System — Prototype</title>
+  <style>
+    :root{
+      --bg:#F5F7FA;
+      --card:#FFFFFF;
+      --primary:#1A4FFF;
+      --success:#2ECC71;
+      --radius:10px;
+      --muted:#6B7280;
+      --danger:#E53E3E;
+      --glass: rgba(20,30,60,0.04);
+      --shadow: 0 6px 18px rgba(15,23,42,0.06);
+      --max-card:420px;
+      font-family: Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial;
+    }
+
+    html,body{height:100%;}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,var(--bg),#EEF2F7);
+      -webkit-font-smoothing:antialiased;
+      color:#0F172A;
+    }
+
+    /* Layout helpers */
+    .center-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .container{max-width:1100px;margin:24px auto;padding:16px}
+
+    /* Card */
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:20px;
+    }
+
+    /* ---- Login card ---- */
+    .login-card{width:100%;max-width:var(--max-card);}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+    .logo{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--primary),#5B7CFF);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    h3{margin:0;font-size:1.05rem}
+    .subtext{color:var(--muted);font-size:0.9rem;margin-top:6px}
+
+    form{margin-top:14px}
+    label{display:block;font-size:0.85rem;margin-bottom:6px}
+    .field{margin-bottom:12px}
+    input[type="text"],input[type="password"],input[type="tel"]{
+      width:100%;padding:12px 14px;border-radius:8px;border:1px solid #E6E9F2;background:transparent;font-size:0.95rem;outline:none;transition:box-shadow .15s,border-color .15s
+    }
+    input:focus{box-shadow:0 0 0 4px rgba(26,79,255,0.12);border-color:var(--primary)}
+
+    .row{display:flex;gap:10px}
+    .muted{color:var(--muted);font-size:0.9rem}
+
+    .token-row{display:none;margin-top:6px}
+    .link{color:var(--primary);cursor:pointer;text-decoration:none;font-weight:600}
+    .small-links{display:flex;gap:12px;margin-top:12px;font-size:0.9rem}
+
+    .primary-btn{width:100%;height:48px;border-radius:8px;border:0;background:var(--primary);color:white;font-weight:700;cursor:pointer}
+    .primary-btn[disabled]{opacity:0.6;cursor:default}
+
+    .inline-error{color:var(--danger);font-size:0.85rem;margin-top:6px}
+    .toast{position:fixed;left:50%;transform:translateX(-50%);top:22px;background:#111827;color:white;padding:10px 16px;border-radius:8px;box-shadow:var(--shadow);display:none}
+
+    /* password eye */
+    .pw-wrap{position:relative}
+    .pw-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:0;cursor:pointer}
+
+    /* Spinner */
+    .spinner{width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,0.25);border-top-color:white;animation:spin 0.9s linear infinite;display:inline-block}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* ---- Top header for dashboard ---- */
+    .header{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+    .avatar{display:flex;align-items:center;gap:10px}
+    .avatar .circle{width:36px;height:36px;border-radius:999px;background:var(--glass);display:flex;align-items:center;justify-content:center}
+
+    /* Dashboard layout */
+    .grid{display:grid;grid-template-columns:1fr 320px;gap:20px}
+
+    /* Election card */
+    .election-card{display:flex;flex-direction:column;padding:18px;border-radius:12px;background:linear-gradient(180deg,#fff,#FBFDFF);border:1px solid #F0F4FF}
+    .status{font-size:0.8rem;padding:6px 10px;border-radius:999px;font-weight:700}
+    .status.ongoing{background:#ECFDF3;color:#166534}
+    .status.upcoming{background:#EFF6FF;color:#1E3A8A}
+    .status.closed{background:#F3F4F6;color:#374151}
+    .election-actions{display:flex;gap:10px;margin-top:12px}
+    .btn-ghost{background:transparent;border:0;color:var(--primary);cursor:pointer}
+    .btn-small{padding:8px 12px;border-radius:8px}
+
+    .card-list{display:flex;gap:12px;overflow:auto;padding-bottom:6px}
+
+    /* Positions list */
+    .positions{background:var(--card);padding:12px;border-radius:10px}
+    .progress-wrap{margin-bottom:12px}
+    .progress{height:12px;background:#EEF2FF;border-radius:999px;overflow:hidden}
+    .progress > span{display:block;height:100%;background:linear-gradient(90deg,var(--primary),#5B7CFF);width:33%}
+    .pos-row{display:flex;align-items:center;justify-content:space-between;padding:8px 6px;border-bottom:1px dashed #F1F5F9}
+    .chip.voted{background:#ECFDF3;color:#166534;padding:6px 10px;border-radius:999px;font-weight:600}
+    .chip.pending{border:1px solid #E6E9F2;padding:6px 10px;border-radius:999px}
+
+    /* Announcements */
+    .announce{display:flex;flex-direction:column;gap:10px}
+    .announce .item{padding:10px;border-radius:8px;background:var(--glass)}
+
+    /* Voting screen */
+    .breadcrumb{font-size:0.9rem;color:var(--muted);margin-bottom:10px}
+    .candidates{display:flex;flex-direction:column;gap:12px}
+    .candidate{display:flex;align-items:center;gap:16px;padding:12px;border-radius:10px;border:1px solid #EEF2FF;cursor:pointer}
+    .candidate:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+    .candidate.selected{border:2px solid #9AE6B4;background:linear-gradient(180deg,#F6FFF6,#FFFFFF)}
+    .candidate .photo{width:72px;height:72px;border-radius:999px;background:linear-gradient(135deg,#F3F4FF,#E9F0FF);display:flex;align-items:center;justify-content:center;font-weight:700}
+    .candidate h4{margin:0}
+    .candidate .meta{color:var(--muted);font-size:0.9rem}
+
+    .sticky-bar{position:sticky;bottom:12px;background:transparent;display:flex;align-items:center;justify-content:space-between;padding:12px 0}
+    .confirm-btn{background:var(--success);color:#06311A;border:0;padding:12px 18px;border-radius:10px;font-weight:700}
+    .confirm-btn[disabled]{opacity:0.6}
+
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:none;align-items:center;justify-content:center;padding:24px}
+    .modal{background:var(--card);padding:18px;border-radius:12px;max-width:520px;width:100%}
+    .modal h3{margin-top:0}
+    .muted-sm{color:var(--muted);font-size:0.85rem}
+
+    /* Success panel */
+    .success-panel{position:fixed;inset:0;display:none;align-items:center;justify-content:center}
+    .success-card{padding:28px;border-radius:12px;text-align:center;background:linear-gradient(180deg,#fff,#F7FFFA);box-shadow:var(--shadow)}
+    .check{width:84px;height:84px;border-radius:999px;background:linear-gradient(135deg,var(--success),#6CE59A);display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:34px;margin:0 auto 14px}
+
+    /* Results */
+    .results-section{display:grid;grid-template-columns:280px 1fr;gap:18px;align-items:start}
+    .winner-card{padding:12px;border-radius:10px;background:linear-gradient(180deg,#fff,#FEFFFE);border:1px solid #E6F9EE}
+    .bar-row{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+    .bar{height:22px;border-radius:999px;background:#EEF2FF;flex:1;position:relative}
+    .bar > i{position:absolute;left:0;top:0;height:100%;background:linear-gradient(90deg,var(--primary),#5B7CFF);border-radius:999px}
+
+    /* Admin */
+    .layout-admin{display:flex;gap:16px}
+    .sidebar{width:220px;background:var(--card);padding:12px;border-radius:10px}
+    .nav-item{padding:8px;border-radius:8px;display:flex;align-items:center;gap:8px;cursor:pointer}
+    .nav-item.active{background:linear-gradient(90deg,#EFF6FF,#FFFFFF);font-weight:700}
+
+    /* responsive */
+    @media (max-width:900px){
+      .grid{grid-template-columns:1fr}
+      .results-section{grid-template-columns:1fr}
+      .layout-admin{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- LOGIN SCREEN (default) -->
+  <main id="app">
+
+    <section id="screen-login" class="center-screen">
+      <div class="card login-card" role="region" aria-labelledby="app-title">
+        <div class="brand">
+          <div class="logo" aria-hidden>CE</div>
+          <div>
+            <h3 id="app-title">College Election Voting System</h3>
+            <div class="subtext">Secure online voting for college elections.</div>
+          </div>
+        </div>
+
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="reg">Registration No. / Username</label>
+            <input id="reg" name="reg" type="text" placeholder="REG2025/001" autocomplete="username" required aria-describedby="reg-err" />
+            <div id="reg-err" class="inline-error" role="alert" style="display:none">Please enter your registration number.</div>
+          </div>
+
+          <div class="field pw-wrap">
+            <label for="pwd">Password</label>
+            <input id="pwd" name="pwd" type="password" placeholder="••••••••" autocomplete="current-password" required aria-describedby="pwd-err" />
+            <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Toggle password visibility">👁️</button>
+            <div id="pwd-err" class="inline-error" role="alert" style="display:none">Invalid password.</div>
+          </div>
+
+          <div class="field">
+            <a id="use-token" class="link">Use token instead →</a>
+            <div class="token-row" id="token-row">
+              <label for="token">Voting Token (single-use)</label>
+              <input id="token" name="token" type="text" placeholder="abcd-1234-XYZ" aria-describedby="token-err" />
+              <div id="token-err" class="inline-error" role="alert" style="display:none">Invalid token.</div>
+            </div>
+          </div>
+
+          <div style="margin-top:6px">
+            <button type="submit" id="login-btn" class="primary-btn">Login</button>
+          </div>
+
+          <div class="small-links">
+            <a class="muted">Forgot password?</a>
+            <a class="muted">Help</a>
+          </div>
+
+          <div id="cred-err" class="inline-error" role="alert" style="display:none">Invalid credentials.</div>
+        </form>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="screen-dashboard" style="display:none;padding:28px 12px;">
+      <div class="container card" role="region" aria-labelledby="dash-title">
+        <div class="header">
+          <div style="display:flex;gap:12px;align-items:center">
+            <div class="logo">CE</div>
+            <div>
+              <div style="font-weight:700">College Election Voting System</div>
+              <div class="muted">Welcome, <strong id="dash-reg">REG2025/001</strong></div>
+            </div>
+          </div>
+          <div class="avatar">
+            <div class="circle" aria-hidden>V</div>
+            <div style="text-align:right">
+              <div style="font-weight:700">REG2025/001</div>
+              <div class="muted">Student</div>
+            </div>
+          </div>
+        </div>
+
+        <main class="grid" style="margin-top:12px">
+          <div>
+            <div class="card election-card" aria-live="polite">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <div>
+                  <div style="font-weight:800">Student Union 2025</div>
+                  <div class="muted-sm">Dec 1, 2025 — Dec 2, 2025</div>
+                </div>
+                <div style="text-align:right">
+                  <div id="status-pill" class="status ongoing">Ongoing</div>
+                  <div style="font-size:0.85rem;margin-top:8px">One-line short description of this election.</div>
+                </div>
+              </div>
+              <div class="election-actions">
+                <button class="btn-small primary-btn" id="enter-vote">Enter Voting</button>
+                <button class="btn-ghost">View Details</button>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:12px;margin-top:14px">
+              <div class="card positions" style="flex:1">
+                <div class="progress-wrap">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                    <div style="font-weight:700">Positions voted: <span id="voted-count">2</span> / <span id="total-pos">6</span></div>
+                    <div class="muted">Progress</div>
+                  </div>
+                  <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="2"><span style="width:33%"></span></div>
+                </div>
+                <div>
+                  <div class="pos-row"><div>Chairman</div><div class="chip.voted chip voted">Voted</div></div>
+                  <div class="pos-row"><div>Secretary</div><div class="chip pending">Pending</div></div>
+                  <div class="pos-row"><div>Treasurer</div><div class="chip pending">Pending</div></div>
+                </div>
+              </div>
+
+              <aside style="width:320px">
+                <div class="card announce">
+                  <div style="font-weight:700">Announcements</div>
+                  <div class="item"><div style="font-size:0.8rem;color:var(--muted)">2025-11-30</div><div>Voting opens on Dec 1, 2025 at 09:00.</div></div>
+                  <div class="item"><div style="font-size:0.8rem;color:var(--muted)">2025-11-29</div><div>Tokens issued for eligible voters.</div></div>
+                </div>
+              </aside>
+            </div>
+
+          </div>
+
+          <!-- Right column small -->
+          <div>
+            <div class="card" style="margin-bottom:12px">
+              <div style="font-weight:700">Quick Links</div>
+              <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+                <button class="btn-ghost" id="go-results">Election Results</button>
+                <button class="btn-ghost" id="go-admin">Admin Panel</button>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:12px">
+              <div style="font-weight:700">Eligibility</div>
+              <div class="muted-sm">You are eligible to vote. <a class="link" href="#">Contact admin</a></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- VOTING SCREEN -->
+    <section id="screen-vote" style="display:none;padding:28px 12px;">
+      <div class="container card" role="region" aria-labelledby="vote-title">
+        <div class="breadcrumb">Dashboard &gt; Student Union 2025 &gt; Chairman</div>
+        <h2 id="vote-title">Chairman</h2>
+        <div class="muted-sm">Choose one candidate. This action is final.</div>
+
+        <div style="margin-top:16px" class="candidates" role="radiogroup" aria-labelledby="vote-title" id="candidates-list">
+          <div class="candidate" role="radio" tabindex="0" data-id="c1">
+            <div class="photo">AB</div>
+            <div style="flex:1">
+              <h4>Alex Brown</h4>
+              <div class="meta">Computer Science — 3rd Year</div>
+              <div style="font-style:italic;color:var(--muted);">"Unity & Progress"</div>
+            </div>
+            <div aria-hidden style="font-weight:700">○</div>
+          </div>
+
+          <div class="candidate" role="radio" tabindex="0" data-id="c2">
+            <div class="photo">CS</div>
+            <div style="flex:1">
+              <h4>Chitra Singh</h4>
+              <div class="meta">Physics — 2nd Year</div>
+              <div style="font-style:italic;color:var(--muted);">"For Better Campus Life"</div>
+            </div>
+            <div aria-hidden style="font-weight:700">○</div>
+          </div>
+
+          <div class="candidate" role="radio" tabindex="0" data-id="c3">
+            <div class="photo">RK</div>
+            <div style="flex:1">
+              <h4>Ravi Kumar</h4>
+              <div class="meta">Economics — 4th Year</div>
+              <div style="font-style:italic;color:var(--muted);">"Transparency & Action"</div>
+            </div>
+            <div aria-hidden style="font-weight:700">○</div>
+          </div>
+        </div>
+
+        <div class="sticky-bar">
+          <div class="muted-sm">Selected: <span id="selected-name">No candidate selected</span></div>
+          <div>
+            <button id="confirm-vote" class="confirm-btn" disabled>Confirm Vote</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODAL -->
+    <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal card">
+        <h3 id="modal-title">Confirm Your Vote</h3>
+        <div id="modal-body">
+          <div style="display:flex;gap:12px;align-items:center">
+            <div class="photo" style="width:56px;height:56px;border-radius:999px">AB</div>
+            <div>
+              <div id="modal-cand-name" style="font-weight:800">Alex Brown</div>
+              <div class="muted-sm">Chairman</div>
+              <div style="font-style:italic;color:var(--muted);">"Unity & Progress"</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="confirm-check"> I confirm this is my final vote</label>
+            <div class="muted-sm" style="margin-top:6px">Once submitted you cannot change this vote.</div>
+          </div>
+
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+            <button id="modal-cancel" class="btn-ghost">Cancel</button>
+            <button id="modal-submit" class="primary-btn" disabled>Submit Vote</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUCCESS PANEL -->
+    <div class="success-panel" id="success" role="status" aria-live="polite">
+      <div class="success-card card">
+        <div class="check">✔</div>
+        <h3>Your vote has been recorded. Thank you!</h3>
+        <div style="margin-top:12px;text-align:left">
+          <div><strong>Election:</strong> Student Union 2025</div>
+          <div><strong>Position:</strong> Chairman</div>
+          <div><strong>Candidate:</strong> <span id="success-cand">Alex Brown</span></div>
+          <div><strong>Time:</strong> <span id="success-time">2025-12-01 14:32</span></div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:14px">
+          <button id="back-to-election" class="primary-btn">Back to Election</button>
+          <button class="btn-ghost">Download Receipt</button>
+        </div>
+        <div class="muted-sm" style="margin-top:10px">If you think there's an issue, contact <a href="mailto:election@college.edu">election@college.edu</a></div>
+      </div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <section id="screen-results" style="display:none;padding:28px 12px;">
+      <div class="container card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3>Election Results — Student Union 2025</h3>
+          <div class="muted-sm">Declared on Dec 2, 2025</div>
+        </div>
+
+        <div style="margin-top:12px" class="results-section">
+          <div class="winner-card">
+            <div style="font-weight:800">Winner: Alex Brown</div>
+            <div style="font-size:0.9rem;color:var(--muted)">Chairman</div>
+            <div style="margin-top:10px;font-size:1.2rem;font-weight:900">3,412 votes</div>
+            <div style="margin-top:8px">Percentage: <strong>54.2%</strong></div>
+          </div>
+
+          <div>
+            <div style="margin-bottom:10px"> <!-- simple bar chart -->
+              <div class="bar-row"><div style="width:110px">Alex Brown</div><div class="bar"><i style="width:54%"></i></div><div style="width:56px;text-align:right">3412</div></div>
+              <div class="bar-row"><div style="width:110px">Chitra Singh</div><div class="bar"><i style="width:33%"></i></div><div style="width:56px;text-align:right">2103</div></div>
+              <div class="bar-row"><div style="width:110px">Ravi Kumar</div><div class="bar"><i style="width:13%"></i></div><div style="width:56px;text-align:right">825</div></div>
+            </div>
+
+            <table style="width:100%;border-collapse:collapse">
+              <thead style="text-align:left;color:var(--muted);font-size:0.9rem"><tr><th>#</th><th>Candidate</th><th>Votes</th><th>%</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>Alex Brown</td><td>3,412</td><td>54.2%</td></tr>
+                <tr><td>2</td><td>Chitra Singh</td><td>2,103</td><td>33.4%</td></tr>
+                <tr><td>3</td><td>Ravi Kumar</td><td>825</td><td>12.4%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ADMIN PANEL (simple) -->
+    <section id="screen-admin" style="display:none;padding:28px 12px;">
+      <div class="container card layout-admin">
+        <aside class="sidebar">
+          <div class="nav-item active">Dashboard</div>
+          <div class="nav-item">Elections</div>
+          <div class="nav-item">Positions</div>
+          <div class="nav-item">Candidates</div>
+          <div class="nav-item">Voters</div>
+          <div class="nav-item">Results</div>
+          <div class="nav-item">Audit Logs</div>
+          <div style="margin-top:12px">
+            <button class="primary-btn" id="create-election">Create Election</button>
+          </div>
+        </aside>
+
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3>Admin Panel</h3>
+            <div class="muted-sm">Signed in as Admin</div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div style="display:flex;gap:12px">
+              <div class="card" style="flex:1;padding:12px">Total Voters<br><strong style="font-size:1.2rem">4,500</strong></div>
+              <div class="card" style="flex:1;padding:12px">Votes Cast<br><strong style="font-size:1.2rem">2,781</strong></div>
+              <div class="card" style="flex:1;padding:12px">Active Elections<br><strong style="font-size:1.2rem">1</strong></div>
+            </div>
+
+            <div style="margin-top:12px" class="card">
+              <div style="font-weight:800">Recent actions</div>
+              <ul style="margin-top:8px;color:var(--muted)">
+                <li>2025-11-30 Alice generated tokens (1200 tokens)</li>
+                <li>2025-11-29 Election created: Student Union 2025</li>
+              </ul>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Simple state & interactions for prototype
+    const qs = (s)=>document.querySelector(s);
+    const qsa = (s)=>Array.from(document.querySelectorAll(s));
+
+    // Toast utility
+    function showToast(text,timeout=3500){
+      const t=qs('#toast');t.textContent=text;t.style.display='block';
+      setTimeout(()=>{t.style.display='none'},timeout);
+    }
+
+    // LOGIN
+    const loginForm = qs('#login-form');
+    const pwToggle = qs('#pw-toggle');
+    const pwd = qs('#pwd');
+    const tokenRow = qs('#token-row');
+    const useToken = qs('#use-token');
+    const loginBtn = qs('#login-btn');
+    const credErr = qs('#cred-err');
+
+    pwToggle.addEventListener('click',()=>{
+      if(pwd.type==='password'){pwd.type='text';pwToggle.textContent='🙈';}
+      else{pwd.type='password';pwToggle.textContent='👁️';}
+    });
+
+    useToken.addEventListener('click',()=>{
+      tokenRow.style.display = tokenRow.style.display === 'block' ? 'none' : 'block';
+      qs('#token').focus();
+    });
+
+    loginForm.addEventListener('submit',async (e)=>{
+      e.preventDefault();credErr.style.display='none';
+      const reg=qs('#reg').value.trim();
+      const password = pwd.value.trim();
+      const token = qs('#token').value.trim();
+      if(!reg){qs('#reg-err').style.display='block';qs('#reg').focus();return}
+      qs('#reg-err').style.display='none';
+      // fake auth
+      loginBtn.disabled=true;loginBtn.innerHTML='<span class="spinner"></span>';
+      await new Promise(r=>setTimeout(r,900));
+      // simple demo logic: if token entered -> go to dashboard; if reg starts with ADMIN -> admin panel
+      if(token){
+        // token expired demo
+        if(token.toLowerCase().includes('exp')){showToast('Token expired');qs('#token-err').style.display='block';loginBtn.disabled=false;loginBtn.textContent='Login';return}
+        goto('dashboard');
+      } else if(reg.toUpperCase().startsWith('ADMIN')){
+        goto('admin');
+      } else if(password.length>0){
+        goto('dashboard');
+      } else {
+        credErr.style.display='block';qs('#pwd-err').style.display='block';qs('#pwd').focus();loginBtn.disabled=false;loginBtn.textContent='Login';return
+      }
+      loginBtn.disabled=false;loginBtn.textContent='Login';
+    });
+
+    // Simple navigation
+    function hideAll(){['#screen-login','#screen-dashboard','#screen-vote','#screen-results','#screen-admin'].forEach(id=>qs(id).style.display='none');qs('#modal').style.display='none';qs('#success').style.display='none'}
+    function goto(screen){hideAll();if(screen==='dashboard')qs('#screen-dashboard').style.display='block';
+      if(screen==='vote')qs('#screen-vote').style.display='block';
+      if(screen==='results')qs('#screen-results').style.display='block';
+      if(screen==='admin')qs('#screen-admin').style.display='block';
+      if(screen==='login')qs('#screen-login').style.display='flex';
+    }
+
+    // Dashboard actions
+    qs('#enter-vote').addEventListener('click',()=>{goto('vote');window.scrollTo(0,0)});
+    qs('#go-results').addEventListener('click',()=>goto('results'));
+    qs('#go-admin').addEventListener('click',()=>goto('admin'));
+
+    // Selecting candidates
+    let selectedId=null, selectedName=null;
+    qsa('.candidate').forEach(c=>{
+      c.addEventListener('click',()=>selectCandidate(c.dataset.id,c));
+      c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectCandidate(c.dataset.id,c)}})
+    });
+    function selectCandidate(id,el){
+      qsa('.candidate').forEach(x=>x.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedId=id;selectedName=el.querySelector('h4').textContent;qs('#selected-name').textContent=selectedName;
+      qs('#confirm-vote').disabled=false;
+    }
+
+    // Confirm vote button opens modal
+    qs('#confirm-vote').addEventListener('click',()=>{
+      if(!selectedId){showToast('Please select a candidate');return}
+      qs('#modal').style.display='flex';
+      qs('#modal-cand-name').textContent = selectedName;
+      qs('#confirm-check').checked=false;qs('#modal-submit').disabled=true;
+      // focus trap basic
+      qs('#confirm-check').focus();
+    });
+
+    // Modal controls
+    qs('#modal-cancel').addEventListener('click',()=>{qs('#modal').style.display='none'});
+    qs('#confirm-check').addEventListener('change',(e)=>{qs('#modal-submit').disabled=!e.target.checked});
+
+    qs('#modal-submit').addEventListener('click',async ()=>{
+      qs('#modal-submit').disabled=true;qs('#modal-submit').innerHTML='<span class="spinner"></span>';
+      await new Promise(r=>setTimeout(r,900));
+      // simulate duplicate vote error if name contains 'Ravi'
+      if(selectedName && selectedName.toLowerCase().includes('ravi')){
+        qs('#modal').style.display='none';showToast('You have already voted for this position.');qs('#modal-submit').disabled=false;qs('#modal-submit').textContent='Submit Vote';return
+      }
+      qs('#modal').style.display='none';
+      showSuccess(selectedName);
+      qs('#modal-submit').disabled=false;qs('#modal-submit').textContent='Submit Vote';
+    });
+
+    function showSuccess(name){
+      qs('#success-cand').textContent = name;qs('#success-time').textContent = new Date().toLocaleString();qs('#success').style.display='flex';
+    }
+
+    qs('#back-to-election').addEventListener('click',()=>{qs('#success').style.display='none';goto('dashboard')});
+
+    // Simple keyboard accessibility for radio list (arrow navigation)
+    const radioEls = qsa('.candidate');
+    radioEls.forEach((el,i)=>{
+      el.addEventListener('keydown',e=>{
+        if(e.key==='ArrowDown' || e.key==='ArrowRight'){e.preventDefault();const next = radioEls[(i+1)%radioEls.length];next.focus();}
+        if(e.key==='ArrowUp' || e.key==='ArrowLeft'){e.preventDefault();const prev= radioEls[(i-1+radioEls.length)%radioEls.length];prev.focus();}
+      })
+    });
+
+    // Start on login
+    goto('login');
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <style>
+        .flex-items>.block{
+            display:grid;
+            background-color: brown;
+            grid-template-columns:repeat(2);
+            grid-area: 23mm;
+        }
+        .a {
+            margin: 2mm;
+            border: 2mm groove aquamarine;
+            border-radius: 2mm;
+            padding: 2mm;
+        }
+        .none{
+            display: none;
+        }
+        .block {
+            display: block;
+            margin: auto;
+            border: 2mm solid black;
+            width: 80%;
+        }
+        .inline{
+            display:inline;
+            margin: 9px;
+            border: 1px solid purple;
+            
+            color:red;
+            padding: 1px;
+        }
+       .inlineblock {
+            display: inline-block;
+            margin: 100px;
+            border: 1px solid blueviolet; /* fixed border */
+            padding: 20px; /* use px or cm, cm is very large */
+        }
+
+    </style>
+
+</head>
+<body>
+    <div class="flex-items">
+
+    <p class="a">
+        Lorem, ipsum dolor sit amet consectetur adipisicing elit. Est possimus, dolorem unde laboriosam quidem facere voluptates fugit, sapiente quisquam officiis odio, ipsum cum vero minima. Cupiditate expedita dolore labore recusandae?
+    </p><br>
+
+    <p class="none">
+        This will not be visible because display: none.
+    </p><br>
+
+    <p class="block">
+        This is block element text.
+    </p><br>
+
+
+    <div>
+        <p class="inline">Lorem ipsum dolor sit amet consectetur adipisicing elit. Temporibus debitis libero placeat cum maxime? Similique ullam sunt consequuntur, accusamus maxime facilis sapiente doloremque quo! Suscipit consectetur ab dolores voluptatum voluptas.
+    </p><br>
+    </div>
+
+    <p class="inlineblock">INLINE BLOCK Lorem ipsum dolor sit amet consectetur adipisicing elit. Fuga blanditiis deleniti obcaecati voluptatum. Ipsa explicabo praesentium, quae incidunt excepturi quidem veniam est ex deserunt animi nam nisi eum provident asperiores!</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rotate Example</title>
+
+    <style>
+        .p1 {
+            margin-top: 11%;
+            margin-left: 50%;
+            padding: 20px;
+            background-color: lightpink;
+            border: 2px dotted red;
+            display: inline-block;
+            animation: rotateBox 3s linear infinite;
+        }
+
+        @keyframes rotateBox {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <p class="p1">This is rotating text</p>
+
+</body>
+</html>
+

@@ -1,0 +1,94 @@
+*{
+    margin:0 ;
+    padding:0 ;
+    box-sizing:border-box ;
+    font-family: "Poppins",sans-serif;
+
+}
+body{
+    height: 100vh;
+    background:url("bgimage.jpg") no-repeat center /cover;
+    padding: 50px 5%;
+}
+.container{
+    position: relative;
+    height: 100%;
+    background: skyblue;
+    border-radius: 10px;
+}
+header{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 25px 5% ;
+    /* background-color:slateblue; */
+    display: flex;
+    justify-content:space-between;
+    /* space between home about portfolio */
+
+    align-items: center;
+    z-index: 100;
+}
+.logo{
+    font-size: 25px;
+    color: aliceblue;
+    text-decoration: none;
+    font-weight:600;
+}
+.navbar a{
+    font-size: 18px;
+    color: aliceblue;
+    text-decoration: none;
+    font-weight:500;
+    margin-left: 35px;
+    transition: .5s;
+    
+}
+/* home about portfolio left la move ahum  */
+.navbar a:hover,.navbar a.active{
+    border-color:white;
+
+
+}
+.home{
+    display: flex;
+    align-items: center;
+    height: 100%;
+    gap: 50px;
+    padding: 50px;
+    color: white;
+}
+.home-detail h1{
+    font-size:50px;
+}
+.home-detail h2{
+    font-size:32px;
+}
+.home-detail p{
+    margin: 10px 0 20px;
+}
+.socialicons{
+    display: flex;
+    align-items: center;   /* vertical */
+    justify-content: center; 
+    /* horizontal */
+}
+.home-img {
+    width: 280px;     /* change size as you like */
+    height: 280px;    /* make height different if you want oval */
+    border-radius: 50%; /* round */
+    overflow: hidden;   /* IMPORTANT */
+    border: 3px solid white;
+    box-shadow: 0 0 20px white;
+}
+
+.home-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* fills shape properly */
+}
+
+
+
+

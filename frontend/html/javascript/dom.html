@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=<device-width>, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1 id="a">hello world</h1>
+    <button onclick="f()">CLICK ME</button>
+    <script>
+    setTimeout(function f(){
+        document.getElementById("a").innerHTML="welcome to javascript";
+        document.getElementById("a").style.color="red";
+        document.getElementById("a").style.backgroundColor="skyblue";
+        document.getElementById("a").style.fontSize="40px";
+    },3000);
+
+
+    /*function f(){
+        document.getElementById("a").innerHTML="welcome to javascript";
+        document.getElementById("a").style.color="red";
+        document.getElementById("a").style.backgroundColor="skyblue";
+        document.getAnimations("a").style.fontSize="40px";
+    }
+   */
+    </script>
+</body>
+</html>
